@@ -4,8 +4,8 @@ const chai = require('chai');
 const fs = require('fs');
 const request = require('supertest');
 const BPromise = require('bluebird');
-const { getResource } = require('./util');
 const pdf = require('pdf-parse');
+const { getResource } = require('./util');
 const createApp = require('../src/app');
 
 const DEBUG = false;
@@ -35,20 +35,20 @@ function getPdfTextContent(buffer, opts = {}) {
 }
 
 describe('GET /api/render', () => {
-  it('request must have "url" query parameter', () =>
+  it('request must have "url" query parameter', () => (
     request(app).get('/api/render').expect(400)
-  );
+  ));
 
-  it('invalid cert should cause an error', () =>
+  it('invalid cert should cause an error', () => (
     request(app)
       .get('/api/render')
       .query({
         url: 'https://self-signed.badssl.com/',
       })
       .expect(500)
-  );
+  ));
 
-  it('invalid cert should not cause an error when ignoreHttpsErrors=true', () =>
+  it('invalid cert should not cause an error when ignoreHttpsErrors=true', () => (
     request(app)
       .get('/api/render')
       .query({
@@ -56,11 +56,11 @@ describe('GET /api/render', () => {
         ignoreHttpsErrors: true,
       })
       .expect(200)
-  );
+  ));
 });
 
 describe('POST /api/render', () => {
-  it('body must have "url" attribute', () =>
+  it('body must have "url" attribute', () => (
     request(app)
       .post('/api/render')
       .send({
@@ -68,9 +68,9 @@ describe('POST /api/render', () => {
       })
       .set('content-type', 'application/json')
       .expect(400)
-  );
+  ));
 
-  it('render github.com should succeed', () =>
+  it('render github.com should succeed', () => (
     request(app)
       .post('/api/render')
       .send({ url: 'https://github.com' })
@@ -82,9 +82,9 @@ describe('POST /api/render', () => {
         const length = Number(response.headers['content-length']);
         chai.expect(length).to.be.above(1024 * 40);
       })
-  );
+  ));
 
-  it('html in json body should succeed', () =>
+  it('html in json body should succeed', () => (
     request(app)
       .post('/api/render')
       .send({ html: getResource('postmark-receipt.html') })
@@ -96,9 +96,9 @@ describe('POST /api/render', () => {
         const length = Number(response.headers['content-length']);
         chai.expect(length).to.be.above(1024 * 40);
       })
-  );
+  ));
 
-  it('html as text body should succeed', () =>
+  it('html as text body should succeed', () => (
     request(app)
       .post('/api/render')
       .send(getResource('postmark-receipt.html'))
@@ -110,9 +110,9 @@ describe('POST /api/render', () => {
         const length = Number(response.headers['content-length']);
         chai.expect(length).to.be.above(1024 * 40);
       })
-  );
+  ));
 
-  it('rendering large html should succeed', () =>
+  it('rendering large html should succeed', () => (
     request(app)
       .post('/api/render')
       .send(getResource('large.html'))
@@ -123,9 +123,9 @@ describe('POST /api/render', () => {
         const length = Number(response.headers['content-length']);
         chai.expect(length).to.be.above(1024 * 1024 * 1);
       })
-  );
+  ));
 
-  it('rendering html with large linked images should succeed', () =>
+  it('rendering html with large linked images should succeed', () => (
     request(app)
       .post('/api/render')
       .send(getResource('large-linked.html'))
@@ -142,9 +142,9 @@ describe('POST /api/render', () => {
         const length = Number(response.headers['content-length']);
         chai.expect(length).to.be.above(30 * 1024 * 1);
       })
-  );
+  ));
 
-  it('cookies should exist on the page', () =>
+  it('cookies should exist on the page', () => (
     request(app)
       .post('/api/render')
       .send({
@@ -182,9 +182,9 @@ describe('POST /api/render', () => {
         chai.expect(text).to.have.string('Cookie-named-url-to-pdf-test');
         chai.expect(text).to.have.string('Cookie-named-url-to-pdf-test-2');
       })
-  );
+  ));
 
-  it('special characters should be rendered correctly', () =>
+  it('special characters should be rendered correctly', () => (
     request(app)
       .post('/api/render')
       .send({ html: getResource('special-chars.html') })
@@ -208,7 +208,7 @@ describe('POST /api/render', () => {
 
         chai.expect(text).to.have.string('special characters: ä ö ü');
       })
-  );
+  ));
 });
 
 describe('GET /healthcheck', () => {
